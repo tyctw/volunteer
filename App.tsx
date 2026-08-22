@@ -1,5 +1,5 @@
-import React, { lazy, Suspense, useState, useMemo, useEffect } from 'react';
-import { Search, GraduationCap, Map, BookOpen, ExternalLink, HelpCircle, Calendar, Clock, Share2, BarChart3, Menu, X, Users, Mail, ArrowRight, Sparkles, QrCode } from 'lucide-react';
+import React, { lazy, Suspense, useState, useMemo, useEffect, useRef } from 'react';
+import { Search, GraduationCap, Map, BookOpen, ExternalLink, HelpCircle, Calendar, Clock, Share2, BarChart3, Menu, X, Users, Mail, ArrowRight, Sparkles, QrCode, Send } from 'lucide-react';
 import { PORTAL_DATA } from './constants';
 import { RegionCategory } from './types';
 import { LinkCard } from './components/LinkCard';
@@ -15,6 +15,7 @@ const App: React.FC = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsPromoModalOpen(true), 1500);
@@ -29,6 +30,20 @@ const App: React.FC = () => {
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [isDrawerOpen]);
+
+  useEffect(() => () => {
+    if (menuCloseTimer.current) clearTimeout(menuCloseTimer.current);
+  }, []);
+
+  const openDesktopMenu = () => {
+    if (menuCloseTimer.current) clearTimeout(menuCloseTimer.current);
+    setIsDrawerOpen(true);
+  };
+
+  const closeDesktopMenu = () => {
+    if (menuCloseTimer.current) clearTimeout(menuCloseTimer.current);
+    menuCloseTimer.current = setTimeout(() => setIsDrawerOpen(false), 180);
+  };
 
   const categories = ['ALL', ...Object.values(RegionCategory)];
 
@@ -57,88 +72,47 @@ const App: React.FC = () => {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
 
-      {/* Navbar - Floating Glass */}
-      <nav aria-label="主要導覽" className="fixed top-0 left-0 right-0 z-50 px-4 pt-4 sm:px-6 pointer-events-none">
-        <div className="max-w-7xl mx-auto bg-white/70 backdrop-blur-xl border border-white/50 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] rounded-2xl h-16 px-6 flex items-center justify-between pointer-events-auto transition-all duration-300">
-          <button type="button" className="flex items-center gap-3 cursor-pointer group" onClick={() => window.scrollTo({top: 0, behavior: 'smooth'})} aria-label="回到頁面頂端">
-            <div className="bg-gradient-to-br from-indigo-500 to-violet-600 text-white p-2 rounded-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform duration-300">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-800 to-slate-600 tracking-tight">全國會考入口網</span>
-          </button>
-          
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-4 text-sm font-semibold text-slate-500 mr-2">
-              <a href="articles.html" className="hover:text-indigo-600 transition-colors px-3 py-2 rounded-lg hover:bg-white/50">文章專區</a>
-              <a href="https://cap.rcpet.edu.tw/" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 transition-colors flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-white/50">
-                會考官網 <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+      {/* Header navigation: desktop mega menu and mobile menu panel */}
+      <nav aria-label="主要導覽" className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
+        <div className="relative mx-auto max-w-[92rem]">
+          <div className="flex h-[4.5rem] items-center justify-between rounded-[2rem] border border-white/80 bg-white/95 px-4 shadow-[0_18px_40px_-24px_rgba(15,23,42,.45)] backdrop-blur-xl sm:px-6">
+            <button type="button" className="group flex shrink-0 items-center gap-2.5" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="回到頁面頂端">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-md shadow-indigo-500/25 transition-transform group-hover:scale-105"><GraduationCap className="h-5 w-5" /></span>
+              <span className="text-base font-black tracking-tight text-slate-900 sm:text-lg">全國會考入口網</span>
+            </button>
+
+            <div className="hidden items-center gap-1 lg:flex">
+              <a href="#main-content" className="rounded-full px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-indigo-700">各區入口</a>
+              <a href="schedule.html" className="rounded-full px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-indigo-700">重要日程</a>
+              <a href="articles.html" className="rounded-full px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-indigo-700">選填攻略</a>
+              <button type="button" onMouseEnter={openDesktopMenu} onMouseLeave={closeDesktopMenu} onFocus={openDesktopMenu} onClick={() => setIsDrawerOpen(!isDrawerOpen)} className={`rounded-full px-4 py-2.5 text-sm font-bold transition ${isDrawerOpen ? 'bg-indigo-100 text-indigo-700' : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-700'}`} aria-expanded={isDrawerOpen}>更多資源</button>
+              <a href="https://cap.rcpet.edu.tw/" target="_blank" rel="noopener noreferrer" className="rounded-full px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-indigo-700">會考官網</a>
             </div>
 
-            <button 
-              onClick={() => setIsDrawerOpen(true)}
-              className="p-2.5 text-slate-600 hover:bg-white hover:text-indigo-600 rounded-xl transition-all shadow-sm border border-transparent hover:border-slate-200 hover:shadow-md"
-              aria-label="開啟更多資源選單"
-              aria-expanded={isDrawerOpen}
-              aria-controls="resource-menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <a href="mailto:tyctw.analyze@gmail.com" className="hidden rounded-full p-2.5 text-slate-800 transition hover:bg-slate-100 hover:text-indigo-700 sm:block" aria-label="聯繫我們"><Mail className="h-5 w-5" /></a>
+              <button type="button" onClick={() => setIsDrawerOpen(true)} className="rounded-full bg-indigo-600 p-2.5 text-white shadow-md shadow-indigo-500/25 transition hover:bg-indigo-700 lg:hidden" aria-label="開啟選單" aria-expanded={isDrawerOpen}><Menu className="h-5 w-5" /></button>
+            </div>
           </div>
+
+          {isDrawerOpen && (
+            <div id="desktop-resource-menu" onMouseEnter={openDesktopMenu} onMouseLeave={closeDesktopMenu} className="absolute left-0 right-0 top-[5.25rem] hidden overflow-hidden rounded-[2rem] border border-white/80 bg-white p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,.38)] lg:block" role="dialog" aria-label="更多資源">
+              <div className="grid gap-8 xl:grid-cols-[1.28fr_.72fr]">
+                <section><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-black tracking-wide text-slate-700">升學資源</h2><button onClick={() => setIsDrawerOpen(false)} className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800" aria-label="關閉選單"><X className="h-5 w-5" /></button></div><div className="grid grid-cols-3 gap-3"><MenuCard href="https://tyctw.github.io/" icon={<BarChart3 />} label="會考落點分析" tone="violet" /><MenuCard href="https://tyctw.github.io/score/" icon={<Share2 />} label="會考序位分享" tone="emerald" /><MenuCard href="https://tyctw.github.io/shared/" icon={<Users />} label="會考錄取分享" tone="orange" /></div></section>
+                <section><h2 className="mb-4 text-sm font-black tracking-wide text-slate-700">快速前往</h2><div className="space-y-2"><a href="schedule.html" className="flex items-center justify-between rounded-2xl bg-slate-50 px-5 py-4 font-bold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-700">查看完整時程 <Calendar className="h-5 w-5" /></a><a href="articles.html" className="flex items-center justify-between rounded-2xl bg-slate-50 px-5 py-4 font-bold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-700">閱讀選填攻略 <BookOpen className="h-5 w-5" /></a><button onClick={() => { setIsShareModalOpen(true); setIsDrawerOpen(false); }} className="flex w-full items-center justify-between rounded-2xl bg-slate-50 px-5 py-4 text-left font-bold text-slate-800 transition hover:bg-indigo-50 hover:text-indigo-700">分享本網站 <QrCode className="h-5 w-5" /></button></div></section>
+              </div>
+            </div>
+          )}
         </div>
       </nav>
 
-      {/* Drawer Menu */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-[60] flex justify-end">
-          <button type="button" className="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-md transition-opacity" onClick={() => setIsDrawerOpen(false)} aria-label="關閉更多資源選單" />
-          <aside id="resource-menu" role="dialog" aria-modal="true" aria-labelledby="drawer-title" className="relative flex h-full w-[22rem] max-w-[92vw] flex-col overflow-hidden border-l border-white/70 bg-slate-50 shadow-[-20px_0_60px_-24px_rgba(15,23,42,.45)] animate-in slide-in-from-right duration-300 sm:w-[25rem]">
-             <div className="relative overflow-hidden border-b border-slate-100 bg-white px-6 pb-7 pt-8">
-               <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-indigo-200/45 blur-3xl" />
-               <div className="relative flex items-center justify-between">
-               <h2 id="drawer-title" className="text-xl font-bold text-slate-800">更多資源</h2>
-               <button onClick={() => setIsDrawerOpen(false)} className="rounded-xl border border-slate-100 bg-white p-2 text-slate-400 shadow-sm transition hover:border-slate-200 hover:bg-slate-50 hover:text-slate-700" aria-label="關閉選單">
-                 <X className="w-6 h-6" />
-               </button>
-             </div>
-             </div>
-             
-             <div className="flex-1 space-y-3 overflow-y-auto px-5 py-6">
-               <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">分析與分享</div>
-               <DrawerLink href="https://tyctw.github.io/" icon={<BarChart3 className="w-5 h-5" />} label="會考落點分析" color="text-violet-600" bg="bg-violet-50" />
-               <DrawerLink href="https://tyctw.github.io/score/" icon={<Share2 className="w-5 h-5" />} label="會考序位分享" color="text-emerald-600" bg="bg-emerald-50" />
-               <DrawerLink href="https://tyctw.github.io/shared/" icon={<Users className="w-5 h-5" />} label="會考錄取分享" color="text-orange-600" bg="bg-orange-50" />
-
-               <div className="my-6 h-px bg-slate-200" />
-               
-               <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 px-2">常用連結</div>
-               <DrawerLink 
-                    href="#" 
-                    onClick={(e: React.MouseEvent) => { e.preventDefault(); setIsShareModalOpen(true); setIsDrawerOpen(false); }}
-                    icon={<QrCode className="w-5 h-5" />} 
-                    label="分享本網站" 
-                    color="text-indigo-600" 
-                    bg="bg-indigo-50"
-               />
-               <DrawerLink href="https://cap.rcpet.edu.tw/" icon={<ExternalLink className="w-5 h-5" />} label="國中會考官網" />
-               <button 
-                onClick={() => { window.location.href = 'articles.html'; }}
-                className="group flex w-full items-center gap-4 rounded-2xl border border-transparent bg-white p-3.5 text-left font-bold text-slate-600 shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-md"
-               >
-                 <div className="rounded-xl bg-slate-100 p-2.5 text-slate-500 shadow-sm transition-transform group-hover:scale-110 group-hover:bg-indigo-50 group-hover:text-indigo-600">
-                    <HelpCircle className="w-5 h-5" />
-                 </div>
-                 <span className="group-hover:text-slate-900 transition-colors">文章專區</span>
-               </button>
-             </div>
-             
-             <div className="mt-auto border-t border-slate-200 bg-white px-5 pb-6 pt-5 text-center">
-               <a href="mailto:tyctw.analyze@gmail.com" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 p-3.5 text-sm font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-indigo-600">
-                  <Mail className="w-4 h-4" /> 聯繫我們
-               </a>
-               <p className="text-xs text-slate-400 mt-4 font-medium">© {new Date().getFullYear()} 全國會考入口網整合平台</p>
-             </div>
-          </aside>
+        <div className="fixed inset-0 z-[60] bg-slate-950/30 px-3 pt-3 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-menu-title">
+          <div id="mobile-resource-menu" className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="flex h-[4.5rem] shrink-0 items-center justify-between border-b border-slate-100 px-4"><div className="flex items-center gap-2.5"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white"><GraduationCap className="h-5 w-5" /></span><h2 id="mobile-menu-title" className="text-base font-black text-slate-900">全國會考入口網</h2></div><button onClick={() => setIsDrawerOpen(false)} className="rounded-full bg-indigo-600 p-3 text-white" aria-label="關閉選單"><X className="h-5 w-5" /></button></div>
+            <div className="flex-1 space-y-3 overflow-y-auto p-4"><MobileMenuLink href="#main-content" icon={<Map />} label="各區入口" tone="bg-blue-50 text-blue-600" onClick={() => setIsDrawerOpen(false)} /><MobileMenuLink href="schedule.html" icon={<Calendar />} label="重要日程" tone="bg-violet-50 text-violet-600" /><MobileMenuLink href="articles.html" icon={<BookOpen />} label="選填攻略" tone="bg-emerald-50 text-emerald-600" /><MobileMenuLink href="https://tyctw.github.io/" icon={<BarChart3 />} label="會考落點分析" tone="bg-orange-50 text-orange-600" /><MobileMenuLink href="https://tyctw.github.io/score/" icon={<Share2 />} label="會考序位分享" tone="bg-pink-50 text-pink-600" /><MobileMenuLink href="https://cap.rcpet.edu.tw/" icon={<ExternalLink />} label="國中會考官網" tone="bg-slate-100 text-slate-600" /></div>
+            <div className="border-t border-slate-100 p-4"><button onClick={() => { setIsShareModalOpen(true); setIsDrawerOpen(false); }} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3.5 text-sm font-black text-white"><Send className="h-4 w-4" />分享本網站</button></div>
+          </div>
         </div>
       )}
 
@@ -151,8 +125,8 @@ const App: React.FC = () => {
       <header className="relative overflow-visible px-4 pb-12 pt-28 sm:pt-32">
         <section className="relative z-10 mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-white/80 bg-white/80 p-7 shadow-[0_28px_70px_-42px_rgba(67,56,202,.4)] backdrop-blur-xl sm:p-10 lg:p-12">
           <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-14">
-            <div className="text-center lg:text-left"><span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-black tracking-wide text-indigo-700"><Sparkles className="h-4 w-4" />116 學年度升學資訊</span><h1 className="mt-7 text-5xl font-black leading-[1.05] tracking-tighter text-slate-900 sm:text-6xl lg:text-7xl">國中教育會考<span className="mt-2 block bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">&amp; 志願選填</span></h1><span className="mt-5 inline-flex rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-base font-black text-slate-600">查詢網址</span><p className="mt-7 max-w-2xl text-base font-medium leading-8 text-slate-600 sm:text-lg">彙整全國各就學區的志願選填、序位查詢與放榜查詢連結，快速找到您的考區，掌握升學關鍵時刻。</p><div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start"><a href="#main-content" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto">查看各區入口 <ArrowRight className="h-4 w-4" /></a><a href="schedule.html" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-black text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700 sm:w-auto"><Calendar className="h-4 w-4" />重要日程</a></div></div>
-            <div className="rounded-[2rem] border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-4 shadow-inner shadow-violet-100/50 sm:p-6"><div className="rounded-[1.5rem] border border-white bg-white/85 p-5 shadow-[0_16px_40px_-28px_rgba(79,70,229,.4)]"><CountdownTimer compact /><div className="mt-5 grid grid-cols-3 gap-2"><div className="rounded-2xl bg-indigo-50 p-3 text-center"><p className="text-[10px] font-black text-indigo-500">第一步</p><p className="mt-1 text-xs font-black text-slate-700">確認考區</p></div><div className="rounded-2xl bg-violet-50 p-3 text-center"><p className="text-[10px] font-black text-violet-500">第二步</p><p className="mt-1 text-xs font-black text-slate-700">查詢序位</p></div><div className="rounded-2xl bg-fuchsia-50 p-3 text-center"><p className="text-[10px] font-black text-fuchsia-500">第三步</p><p className="mt-1 text-xs font-black text-slate-700">安排志願</p></div></div><p className="mt-5 text-sm font-medium leading-6 text-slate-500">從掌握時程開始，循序完成每一個升學準備步驟。</p></div></div>
+            <div className="text-center lg:text-left"><span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-black tracking-wide text-indigo-700"><Sparkles className="h-4 w-4" />116 學年度升學資訊</span><h1 className="mt-7 text-5xl font-black leading-[1.05] tracking-tighter text-slate-900 sm:text-6xl lg:text-7xl">國中教育會考<span className="mt-2 block bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">&amp; 志願選填</span></h1><span className="mt-5 inline-flex rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-600 sm:text-base">會考序位查詢、志願選填各區網址</span><p className="mt-7 max-w-2xl text-base font-medium leading-8 text-slate-600 sm:text-lg">彙整全國各就學區的志願選填、序位查詢與放榜查詢連結，快速找到您的考區，掌握升學關鍵時刻。</p><div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start"><a href="#main-content" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto">查看各區入口 <ArrowRight className="h-4 w-4" /></a><a href="schedule.html" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-black text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700 sm:w-auto"><Calendar className="h-4 w-4" />重要日程</a></div></div>
+            <div className="rounded-[2rem] border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-4 shadow-inner shadow-violet-100/50 sm:p-6"><div className="rounded-[1.5rem] border border-white bg-white/85 p-5 shadow-[0_16px_40px_-28px_rgba(79,70,229,.4)]"><CountdownTimer compact /></div></div>
           </div>
         </section>
         {false && <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center overflow-hidden rounded-[2.5rem] border border-white/80 bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(245,243,255,.78))] p-6 text-center shadow-[0_28px_70px_-42px_rgba(67,56,202,.45)] backdrop-blur-xl sm:p-10 lg:p-12">
@@ -279,13 +253,13 @@ const App: React.FC = () => {
         {/* Filters */}
         <div className="flex flex-col items-center mb-12 space-y-5">
             <h3 className="text-slate-400 text-xs font-black tracking-[0.25em] bg-white/50 px-4 py-1 rounded-full border border-white">選擇考區</h3>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex w-full flex-nowrap justify-start gap-3 overflow-x-auto px-1 pb-2 sm:justify-center">
             {categories.map((cat) => (
                 <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat as RegionCategory | 'ALL')}
                 aria-pressed={selectedCategory === cat}
-                className={`px-6 py-3 rounded-2xl text-sm font-black transition-all duration-300 backdrop-blur-sm ${
+                className={`shrink-0 px-6 py-3 rounded-2xl text-sm font-black transition-all duration-300 backdrop-blur-sm ${
                     selectedCategory === cat
                     ? 'bg-slate-900 text-white shadow-xl shadow-slate-900/20 scale-105'
                     : 'bg-white/60 text-slate-600 hover:bg-white hover:text-indigo-600 border border-white/60 shadow-sm hover:shadow-md'
@@ -385,18 +359,24 @@ const App: React.FC = () => {
 };
 
 // Sub-components for cleaner code
-const DrawerLink = ({ href, onClick, icon, label, color = "text-slate-400", bg = "bg-slate-50" }: any) => (
-  <a 
-    href={href} 
-    onClick={onClick}
-    target={href.startsWith('http') ? "_blank" : "_self"}
-    rel={href.startsWith('http') ? "noopener noreferrer" : ""}
-    className="group flex items-center gap-4 rounded-2xl border border-transparent bg-white p-3.5 font-bold text-slate-600 shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-200 hover:shadow-md"
-  >
-    <div className={`rounded-xl p-2.5 ${bg} ${color} shadow-sm transition-transform group-hover:scale-110`}>
-        {icon}
-    </div>
-    <span className="group-hover:text-slate-900 transition-colors">{label}</span>
+const menuTones: Record<string, string> = {
+  violet: 'bg-violet-50 text-violet-600 group-hover:bg-violet-100',
+  emerald: 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100',
+  orange: 'bg-orange-50 text-orange-600 group-hover:bg-orange-100',
+};
+
+const MenuCard = ({ href, icon, label, tone }: any) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className="group rounded-[1.5rem] bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:bg-slate-100">
+    <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${menuTones[tone]} transition-transform group-hover:scale-105`}>{React.cloneElement(icon, { className: 'h-5 w-5' })}</span>
+    <span className="mt-5 block text-sm font-black text-slate-800">{label}</span>
+    <span className="mt-1 flex items-center gap-1 text-xs font-bold text-slate-500">立即前往 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+  </a>
+);
+
+const MobileMenuLink = ({ href, icon, label, tone, onClick }: any) => (
+  <a href={href} onClick={onClick} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="flex min-h-[4.7rem] items-center justify-between rounded-[1.7rem] bg-slate-100 px-5 text-lg font-black text-slate-900 transition hover:bg-indigo-50 hover:text-indigo-700">
+    <span>{label}</span>
+    <span className={`flex h-12 w-12 items-center justify-center rounded-full ${tone}`}>{React.cloneElement(icon, { className: 'h-5 w-5' })}</span>
   </a>
 );
 

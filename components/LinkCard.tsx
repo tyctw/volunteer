@@ -17,6 +17,12 @@ const categoryThemes = [
   { accent: 'from-slate-600 to-slate-400', soft: 'bg-slate-100', ink: 'text-slate-600', ring: 'ring-slate-200', button: 'hover:bg-slate-700', glow: 'group-hover:shadow-slate-500/20' },
 ];
 
+const includedAreas: Record<string, string> = {
+  ttk: '臺北市、新北市、基隆市', tyc: '桃園市、連江縣', hhm: '新竹市、新竹縣、苗栗縣', iln: '宜蘭縣',
+  ct: '臺中市、南投縣', chc: '彰化縣', ylc: '雲林縣', cyc: '嘉義市、嘉義縣',
+  tn: '臺南市', kh: '高雄市', ptc: '屏東縣', hlc: '花蓮縣', ttf: '臺東縣', ph: '澎湖縣', km: '金門縣',
+};
+
 export const LinkCard: React.FC<LinkCardProps> = ({ link }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const categoryIndex = Math.max(0, Object.values(RegionCategory).indexOf(link.category));
@@ -48,8 +54,8 @@ export const LinkCard: React.FC<LinkCardProps> = ({ link }) => {
         </div>
 
         <div className="relative mt-6 rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
-          <p className={`text-[10px] font-black tracking-[0.16em] ${theme.ink}`}>官方免試入學系統</p>
-          <p className="mt-2 text-sm font-bold leading-6 text-slate-700">{link.description}</p>
+          <p className={`text-[10px] font-black tracking-[0.16em] ${theme.ink}`}>包含區域</p>
+          <p className="mt-2 text-sm font-bold leading-6 text-slate-700">{includedAreas[link.id] ?? link.name}</p>
           <div className="mt-3 h-px bg-slate-200/70" />
           <div className="mt-3 flex flex-wrap items-center gap-2"><span className="mr-1 text-[10px] font-black tracking-[0.12em] text-slate-400">服務項目</span>{link.tags.map(tag => <span key={tag} className={`rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-black ${theme.ink} ring-1 ${theme.ring}`}>#{tag}</span>)}</div>
         </div>
