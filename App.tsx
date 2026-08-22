@@ -8,6 +8,7 @@ import { ResourceCard } from './components/ResourceCard';
 
 const ShareModal = lazy(() => import('./components/ShareModal').then(({ ShareModal }) => ({ default: ShareModal })));
 const PromotionModal = lazy(() => import('./components/PromotionModal').then(({ PromotionModal }) => ({ default: PromotionModal })));
+const SiteSearchModal = lazy(() => import('./components/SiteSearchModal').then(({ SiteSearchModal }) => ({ default: SiteSearchModal })));
 
 const App: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,6 +16,7 @@ const App: React.FC = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isSiteSearchOpen, setIsSiteSearchOpen] = useState(false);
   const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -90,7 +92,7 @@ const App: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-1.5">
-              <a href="mailto:tyctw.analyze@gmail.com" className="hidden rounded-full p-2.5 text-slate-800 transition hover:bg-slate-100 hover:text-indigo-700 sm:block" aria-label="聯繫我們"><Mail className="h-5 w-5" /></a>
+              <button type="button" onClick={() => setIsSiteSearchOpen(true)} className="rounded-full p-2.5 text-slate-800 transition hover:bg-slate-100 hover:text-indigo-700" aria-label="搜尋全站"><Search className="h-5 w-5" /></button>
               <button type="button" onClick={() => setIsDrawerOpen(true)} className="rounded-full bg-indigo-600 p-2.5 text-white shadow-md shadow-indigo-500/25 transition hover:bg-indigo-700 lg:hidden" aria-label="開啟選單" aria-expanded={isDrawerOpen}><Menu className="h-5 w-5" /></button>
             </div>
           </div>
@@ -119,14 +121,16 @@ const App: React.FC = () => {
       {/* Modals */}
       {isPromoModalOpen && <Suspense fallback={null}><PromotionModal isOpen onClose={() => setIsPromoModalOpen(false)} /></Suspense>}
       {isShareModalOpen && <Suspense fallback={null}><ShareModal isOpen onClose={() => setIsShareModalOpen(false)} /></Suspense>}
+      {isSiteSearchOpen && <Suspense fallback={null}><SiteSearchModal isOpen onClose={() => setIsSiteSearchOpen(false)} /></Suspense>}
       <button onClick={() => setIsShareModalOpen(true)} className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3.5 text-sm font-black text-white shadow-[0_18px_35px_-14px_rgba(15,23,42,.45)] transition hover:-translate-y-1 hover:bg-indigo-600 hover:shadow-indigo-500/30 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 sm:bottom-6 sm:right-6" aria-label="分享網站"><Share2 className="h-5 w-5" /><span className="hidden sm:inline">分享網站</span></button>
 
       {/* Hero Section */}
       <header className="relative overflow-visible px-4 pb-12 pt-28 sm:pt-32">
-        <section className="relative z-10 mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-white/80 bg-white/80 p-7 shadow-[0_28px_70px_-42px_rgba(67,56,202,.4)] backdrop-blur-xl sm:p-10 lg:p-12">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-14">
-            <div className="text-center lg:text-left"><span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-black tracking-wide text-indigo-700"><Sparkles className="h-4 w-4" />116 學年度升學資訊</span><h1 className="mt-7 text-5xl font-black leading-[1.05] tracking-tighter text-slate-900 sm:text-6xl lg:text-7xl">國中教育會考<span className="mt-2 block bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">&amp; 志願選填</span></h1><span className="mt-5 inline-flex rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-600 sm:text-base">會考序位查詢、志願選填各區網址</span><p className="mt-7 max-w-2xl text-base font-medium leading-8 text-slate-600 sm:text-lg">彙整全國各就學區的志願選填、序位查詢與放榜查詢連結，快速找到您的考區，掌握升學關鍵時刻。</p><div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start"><a href="#main-content" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto">查看各區入口 <ArrowRight className="h-4 w-4" /></a><a href="schedule.html" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-black text-slate-700 shadow-sm transition hover:border-indigo-200 hover:text-indigo-700 sm:w-auto"><Calendar className="h-4 w-4" />重要日程</a></div></div>
-            <div className="rounded-[2rem] border border-violet-100 bg-gradient-to-br from-violet-50 via-white to-indigo-50 p-4 shadow-inner shadow-violet-100/50 sm:p-6"><div className="rounded-[1.5rem] border border-white bg-white/85 p-5 shadow-[0_16px_40px_-28px_rgba(79,70,229,.4)]"><CountdownTimer compact /></div></div>
+        <section className="relative z-10 mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] border border-white/80 bg-[linear-gradient(125deg,rgba(255,255,255,.98),rgba(245,243,255,.9),rgba(238,242,255,.85))] p-7 shadow-[0_28px_70px_-42px_rgba(67,56,202,.45)] sm:p-10 lg:p-12">
+          <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-violet-300/35 blur-3xl" /><div className="pointer-events-none absolute -bottom-28 left-[30%] h-72 w-72 rounded-full bg-sky-200/35 blur-3xl" /><div className="pointer-events-none absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(99,102,241,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,.12)_1px,transparent_1px)] [background-size:30px_30px]" />
+          <div className="relative grid items-center gap-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-14">
+            <div className="text-center lg:text-left"><span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/75 px-4 py-2 text-xs font-black tracking-[.12em] text-indigo-700 shadow-sm"><Sparkles className="h-4 w-4" />116 學年度升學資訊</span><h1 className="mt-6 text-5xl font-black leading-[1.06] tracking-tighter text-slate-900 sm:text-6xl lg:text-7xl">國中教育會考<span className="mt-2 block bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">&amp; 志願選填</span><span className="mt-5 block text-sm font-black leading-6 tracking-normal text-indigo-700 sm:text-base">會考序位查詢、志願選填各區網址</span></h1><p className="mt-6 max-w-2xl text-base font-medium leading-8 text-slate-600 sm:text-lg">彙整全國各就學區的志願選填、序位查詢與放榜查詢連結，快速找到您的考區，掌握升學關鍵時刻。</p><div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start"><a href="#main-content" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3.5 text-sm font-black text-white shadow-lg shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-indigo-600 sm:w-auto">查看各區入口 <ArrowRight className="h-4 w-4" /></a><a href="schedule.html" className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-100 bg-white/85 px-5 py-3.5 text-sm font-black text-indigo-700 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 sm:w-auto"><Calendar className="h-4 w-4" />重要日程</a></div></div>
+            <div className="relative rounded-[2rem] border border-white bg-white/60 p-3 shadow-[0_24px_50px_-30px_rgba(79,70,229,.4)] backdrop-blur-md sm:p-4"><div className="absolute -right-4 -top-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/30"><Clock className="h-5 w-5" /></div><div className="rounded-[1.5rem] border border-indigo-100/80 bg-gradient-to-br from-white to-indigo-50/70 p-4 sm:p-5"><CountdownTimer compact /></div></div>
           </div>
         </section>
         {false && <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center overflow-hidden rounded-[2.5rem] border border-white/80 bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(245,243,255,.78))] p-6 text-center shadow-[0_28px_70px_-42px_rgba(67,56,202,.45)] backdrop-blur-xl sm:p-10 lg:p-12">
@@ -327,32 +331,13 @@ const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white/50 backdrop-blur-lg border-t border-slate-200 py-16 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-            <div className="flex items-center justify-center gap-3 mb-8 text-slate-800 font-bold text-2xl tracking-tight">
-                <div className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-1.5 rounded-lg shadow-lg shadow-indigo-500/20">
-                    <GraduationCap className="w-6 h-6" />
-                </div>
-                全國會考入口網
-            </div>
-            
-            <div className="flex flex-wrap justify-center gap-8 mb-8 text-sm font-bold text-slate-500">
-                <a href="articles.html" className="hover:text-indigo-600 transition-colors">文章專區</a>
-                <a href="https://cap.rcpet.edu.tw/" target="_blank" className="hover:text-indigo-600 transition-colors">官方網站</a>
-                <a href="mailto:tyctw.analyze@gmail.com" className="hover:text-indigo-600 transition-colors flex items-center gap-2">
-                    <Mail className="w-4 h-4" />
-                    tyctw.analyze@gmail.com
-                </a>
-            </div>
-
-            <p className="text-slate-400 text-xs max-w-lg mx-auto leading-relaxed mb-6 font-medium">
-                本網站僅提供連結彙整，實際日程與規定請以國中教育會考全國試務會及各就學區免試入學委員會公告為準。
-            </p>
-            
-            <p className="text-xs text-slate-400 font-semibold">
-                © {new Date().getFullYear()} TYCTW會考落點分析版權所有
-            </p>
-        </div>
+      <footer className="relative mt-auto overflow-hidden bg-slate-950 text-white">
+        <div className="pointer-events-none absolute -left-20 -top-28 h-72 w-72 rounded-full bg-indigo-600/25 blur-3xl" /><div className="pointer-events-none absolute -bottom-36 right-0 h-80 w-80 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-6 py-7 sm:px-8 sm:py-10 lg:py-11"><div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.25fr_.75fr_.9fr] lg:gap-12">
+          <section><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-500 shadow-lg shadow-indigo-500/20"><GraduationCap className="h-5 w-5" /></span><div><p className="text-base font-black tracking-tight">全國會考入口網</p><p className="mt-0.5 text-xs font-bold text-indigo-200">升學資訊，從找到正確入口開始</p></div></div><p className="mt-4 hidden max-w-md text-sm font-medium leading-6 text-slate-300 sm:block">彙整國中教育會考各就學區的序位查詢、志願選填與重要日程。</p></section>
+          <section><p className="text-xs font-black tracking-[.16em] text-indigo-300">快速導覽</p><nav aria-label="頁尾導覽" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-bold text-slate-300 lg:grid-cols-1"><a href="#main-content" className="transition hover:text-white">各區入口</a><a href="schedule.html" className="transition hover:text-white">重要日程</a><a href="articles.html" className="transition hover:text-white">升學資訊報</a><a href="https://cap.rcpet.edu.tw/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-white">會考官網 <ExternalLink className="h-3.5 w-3.5" /></a></nav></section>
+          <section><p className="hidden text-xs font-black tracking-[.16em] text-indigo-300 sm:block">聯絡與提醒</p><a href="mailto:tyctw.analyze@gmail.com" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm font-bold text-white transition hover:border-indigo-300/40 hover:bg-white/10 sm:mt-4"><Mail className="h-4 w-4 text-indigo-300" />tyctw.analyze@gmail.com</a><p className="mt-4 hidden text-xs font-medium leading-5 text-slate-400 sm:block">資格、名額、比序、日程與作業規定，請以各就學區官方公告為準。</p></section>
+        </div><div className="mt-6 flex flex-col gap-1 border-t border-white/10 pt-4 text-xs font-semibold text-slate-500 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:pt-5"><p>© {new Date().getFullYear()} TYCTW 會考落點分析</p><p className="hidden sm:block">教育會考志願選填資訊平台</p></div></div>
       </footer>
     </div>
   );

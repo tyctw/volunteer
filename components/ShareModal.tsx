@@ -52,7 +52,6 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
       <section className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_32px_90px_-26px_rgba(15,23,42,.55)]">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5"><div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-50 p-2 text-indigo-600"><Share2 className="h-5 w-5" /></span><div><h2 id="share-title" className="font-black text-slate-900">分享網站</h2><p className="text-xs font-medium text-slate-400">讓更多人找到升學資源</p></div></div><button onClick={onClose} className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="關閉"><X className="h-5 w-5" /></button></div>
         <div className="p-6">
-          <p className="mb-5 text-sm leading-6 text-slate-500">分享網站連結給需要志願選填資源的同學與家長。</p>
           <div className="mb-5 flex flex-col items-center rounded-2xl border border-slate-100 bg-slate-50 p-4">
             <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodedUrl}&margin=0`} alt="掃描 QR Code 前往教育會考志願選填資訊網站" className="h-40 w-40 rounded-lg bg-white p-2" />
             <p className="mt-3 text-xs font-bold text-slate-500">掃描 QR Code 開啟網站</p>
