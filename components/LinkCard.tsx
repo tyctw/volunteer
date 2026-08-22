@@ -10,11 +10,11 @@ interface LinkCardProps {
 const TARGET_DATE = new Date('2027-06-17T18:27:00');
 
 const categoryThemes = [
-  { accent: 'from-blue-500 to-cyan-400', soft: 'bg-blue-50', ink: 'text-blue-600', ring: 'ring-blue-100', button: 'hover:bg-blue-600', glow: 'group-hover:shadow-blue-500/20' },
-  { accent: 'from-emerald-500 to-teal-400', soft: 'bg-emerald-50', ink: 'text-emerald-600', ring: 'ring-emerald-100', button: 'hover:bg-emerald-600', glow: 'group-hover:shadow-emerald-500/20' },
-  { accent: 'from-orange-500 to-amber-400', soft: 'bg-orange-50', ink: 'text-orange-600', ring: 'ring-orange-100', button: 'hover:bg-orange-600', glow: 'group-hover:shadow-orange-500/20' },
-  { accent: 'from-violet-500 to-fuchsia-400', soft: 'bg-violet-50', ink: 'text-violet-600', ring: 'ring-violet-100', button: 'hover:bg-violet-600', glow: 'group-hover:shadow-violet-500/20' },
-  { accent: 'from-slate-600 to-slate-400', soft: 'bg-slate-100', ink: 'text-slate-600', ring: 'ring-slate-200', button: 'hover:bg-slate-700', glow: 'group-hover:shadow-slate-500/20' },
+  { accent: 'from-blue-500 to-cyan-400', surface: 'from-blue-50 to-cyan-100/70', soft: 'bg-blue-50', ink: 'text-blue-600', ring: 'ring-blue-100', button: 'hover:bg-blue-600', glow: 'group-hover:shadow-blue-500/20' },
+  { accent: 'from-emerald-500 to-teal-400', surface: 'from-emerald-50 to-teal-100/70', soft: 'bg-emerald-50', ink: 'text-emerald-600', ring: 'ring-emerald-100', button: 'hover:bg-emerald-600', glow: 'group-hover:shadow-emerald-500/20' },
+  { accent: 'from-orange-500 to-amber-400', surface: 'from-orange-50 to-amber-100/70', soft: 'bg-orange-50', ink: 'text-orange-600', ring: 'ring-orange-100', button: 'hover:bg-orange-600', glow: 'group-hover:shadow-orange-500/20' },
+  { accent: 'from-violet-500 to-fuchsia-400', surface: 'from-violet-50 to-fuchsia-100/70', soft: 'bg-violet-50', ink: 'text-violet-600', ring: 'ring-violet-100', button: 'hover:bg-violet-600', glow: 'group-hover:shadow-violet-500/20' },
+  { accent: 'from-slate-600 to-slate-400', surface: 'from-slate-100 to-slate-200/70', soft: 'bg-slate-100', ink: 'text-slate-600', ring: 'ring-slate-200', button: 'hover:bg-slate-700', glow: 'group-hover:shadow-slate-500/20' },
 ];
 
 const includedAreas: Record<string, string> = {
@@ -53,7 +53,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({ link }) => {
       <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.accent}`} />
       <div className="relative flex flex-1 flex-col overflow-hidden rounded-[1.55rem] bg-white px-5 pb-4 pt-5 sm:px-6 sm:pb-5">
         <div className={`pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full ${theme.soft} opacity-80 blur-3xl transition duration-500 group-hover:scale-125`} />
-        <div className="relative flex items-start justify-between gap-4">
+        <div className={`relative flex items-start justify-between gap-4 rounded-[1.35rem] bg-gradient-to-br ${theme.surface} p-4`}>
           <div><span className={`inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.16em] ${theme.ink}`}><MapPin className="h-3.5 w-3.5" />{link.category}就學區</span><h3 className="mt-2 font-['Noto_Sans_TC'] text-3xl font-black leading-none tracking-tight text-slate-900">{link.name}</h3></div>
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.soft} ${theme.ink} ring-1 ${theme.ring} shadow-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110`}><RegionIcon className="h-4 w-4" /></span>
         </div>
