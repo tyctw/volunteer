@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, Building2, Factory, Landmark, MapPin, Mountain, School, Ship, TreePine, Waves } from 'lucide-react';
 import { RegionCategory, RegionLink } from '../types';
 import { RedirectWarningModal } from './RedirectWarningModal';
 
@@ -23,10 +23,18 @@ const includedAreas: Record<string, string> = {
   tn: '臺南市', kh: '高雄市', ptc: '屏東縣', hlc: '花蓮縣', ttf: '臺東縣', ph: '澎湖縣', km: '金門縣',
 };
 
+const regionIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  ttk: Landmark, tyc: Factory, hhm: TreePine, iln: Mountain,
+  ct: Building2, chc: Landmark, ylc: TreePine, cyc: School,
+  tn: Landmark, kh: Building2, ptc: TreePine, hlc: Mountain,
+  ttf: Waves, ph: Ship, km: Landmark,
+};
+
 export const LinkCard: React.FC<LinkCardProps> = ({ link }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const categoryIndex = Math.max(0, Object.values(RegionCategory).indexOf(link.category));
   const theme = categoryThemes[categoryIndex] ?? categoryThemes[4];
+  const RegionIcon = regionIcons[link.id] ?? MapPin;
 
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (new Date() < TARGET_DATE) {
@@ -41,28 +49,18 @@ export const LinkCard: React.FC<LinkCardProps> = ({ link }) => {
   };
 
   return <>
-    <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`前往${link.name}官方免試入學系統`} onClick={handleClick} className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.7rem] border border-slate-200/80 bg-white p-1 no-underline shadow-[0_10px_30px_-20px_rgba(15,23,42,.3)] transition duration-300 hover:-translate-y-1.5 hover:shadow-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${theme.glow}`}>
-      <div className={`h-1.5 w-full rounded-full bg-gradient-to-r ${theme.accent}`} />
-      <div className="relative flex flex-1 flex-col overflow-hidden rounded-[1.35rem] px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
-        <div className={`pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full ${theme.soft} opacity-80 blur-2xl transition duration-500 group-hover:scale-125`} />
-        <div className={`relative rounded-2xl ${theme.soft} p-4 ring-1 ${theme.ring}`}>
-          <div className="flex items-center justify-between gap-3">
-            <span className={`inline-flex items-center gap-1.5 text-[11px] font-black tracking-[0.14em] ${theme.ink}`}><MapPin className="h-4 w-4" />就學區入口</span>
-            <span className={`rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-black ${theme.ink}`}>官方系統</span>
-          </div>
-          <h3 className="mt-3 font-['Noto_Sans_TC'] text-3xl font-black leading-none tracking-tight text-slate-900 sm:text-[2rem]">{link.name}</h3>
+    <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`前往${link.name}官方免試入學系統`} onClick={handleClick} className={`group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-2 no-underline shadow-[0_14px_36px_-25px_rgba(15,23,42,.32)] transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 ${theme.glow}`}>
+      <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.accent}`} />
+      <div className="relative flex flex-1 flex-col overflow-hidden rounded-[1.55rem] bg-white px-5 pb-4 pt-5 sm:px-6 sm:pb-5">
+        <div className={`pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full ${theme.soft} opacity-80 blur-3xl transition duration-500 group-hover:scale-125`} />
+        <div className="relative flex items-start justify-between gap-4">
+          <div><span className={`inline-flex items-center gap-1.5 text-[10px] font-black tracking-[.16em] ${theme.ink}`}><MapPin className="h-3.5 w-3.5" />{link.category}就學區</span><h3 className="mt-2 font-['Noto_Sans_TC'] text-3xl font-black leading-none tracking-tight text-slate-900">{link.name}</h3></div>
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.soft} ${theme.ink} ring-1 ${theme.ring} shadow-sm transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110`}><RegionIcon className="h-4 w-4" /></span>
         </div>
 
-        <div className="relative mt-6 rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
-          <p className={`text-[10px] font-black tracking-[0.16em] ${theme.ink}`}>包含區域</p>
-          <p className="mt-2 text-sm font-bold leading-6 text-slate-700">{includedAreas[link.id] ?? link.name}</p>
-          <div className="mt-3 h-px bg-slate-200/70" />
-          <div className="mt-3 flex flex-wrap items-center gap-2"><span className="mr-1 text-[10px] font-black tracking-[0.12em] text-slate-400">服務項目</span>{link.tags.map(tag => <span key={tag} className={`rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-black ${theme.ink} ring-1 ${theme.ring}`}>#{tag}</span>)}</div>
-        </div>
-
-        <div className={`relative mt-6 flex items-center justify-between rounded-2xl bg-slate-900 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-slate-900/10 transition duration-300 ${theme.button}`}>
-          <span>前往網站</span><span className="flex h-7 w-7 items-center justify-center rounded-xl bg-white/15 transition-transform duration-300 group-hover:translate-x-0.5"><ArrowUpRight className="h-4 w-4" /></span>
-        </div>
+        <div className="relative mt-5 border-t border-slate-100 pt-4"><p className="text-[10px] font-black tracking-[.16em] text-slate-400">包含區域</p><p className="mt-1.5 text-sm font-black leading-6 text-slate-700">{includedAreas[link.id] ?? link.name}</p></div>
+        <div className="relative mt-4 grid grid-cols-2 gap-2">{link.tags.slice(0, 2).map((tag, index) => <span key={tag} className={`rounded-xl px-3 py-2 text-center text-xs font-black ${index === 0 ? `${theme.soft} ${theme.ink}` : 'bg-slate-100 text-slate-600'}`}>{tag}</span>)}</div>
+        <div className={`relative mt-auto flex items-center justify-between pt-5 text-sm font-black ${theme.ink}`}><span>進入區域入口</span><span className={`flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br ${theme.accent} text-white shadow-md transition-transform duration-300 group-hover:translate-x-1`}><ArrowUpRight className="h-4 w-4" /></span></div>
       </div>
     </a>
 
