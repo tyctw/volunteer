@@ -1,0 +1,4 @@
+node_modules/
+dist/
+tmp_schedule.png
+.sites-runtime/
