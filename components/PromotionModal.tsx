@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, ExternalLink, MessageCircle, Share2, Sparkles, Users, X } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, MessageCircle, Share2, Sparkles, X } from 'lucide-react';
 
 interface PromotionModalProps {
   isOpen: boolean;
@@ -25,7 +25,6 @@ export const PromotionModal: React.FC<PromotionModalProps> = ({ isOpen, onClose 
             <h2 id="promotion-title" className="mt-4 text-3xl font-black leading-[1.15] tracking-tight sm:mt-5 sm:text-[2.7rem]">分享一筆資料，<br /><span className="bg-gradient-to-r from-cyan-300 via-indigo-200 to-fuchsia-300 bg-clip-text text-transparent">點亮更多選擇。</span></h2>
             <p id="promotion-description" className="mt-3 max-w-md text-sm font-medium leading-6 text-indigo-100/85 sm:mt-4 sm:leading-7">匿名分享會考成績與序位，讓更多人規劃志願時，有真實資料可以參考。</p>
           </div>
-          <div className="relative mt-6 hidden items-center gap-3 border-t border-white/15 pt-5 text-xs font-medium text-indigo-100/80 sm:flex"><span className="flex -space-x-2"><span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#181642] bg-indigo-400/50"><Share2 className="h-3.5 w-3.5" /></span><span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#181642] bg-cyan-400/40"><Users className="h-3.5 w-3.5" /></span></span>你的分享，可能正好幫助下一位同學。</div>
         </div>
 
         <div className="p-4 sm:p-7">
