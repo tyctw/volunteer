@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Calendar, FileText, MapPin, Search, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { BookOpen, Calendar, FileText, MapPin, Search } from 'lucide-react';
+import { Modal } from './Modal';
 import { PORTAL_DATA } from '../constants';
 
 interface SiteSearchModalProps { isOpen: boolean; onClose: () => void; }
@@ -16,10 +17,6 @@ const pages = [
 
 export const SiteSearchModal: React.FC<SiteSearchModalProps> = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (isOpen) window.setTimeout(() => inputRef.current?.focus(), 0); }, [isOpen]);
-  useEffect(() => { const handler = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); }; window.addEventListener('keydown', handler); return () => window.removeEventListener('keydown', handler); }, [onClose]);
-
   const results = useMemo(() => {
     const keyword = query.trim().toLowerCase();
     const areas = PORTAL_DATA.map(link => ({ title: `${link.name}｜就學區入口`, description: `包含區域：${link.name}。提供 ${link.tags.join('、')}。`, href: link.url, icon: MapPin, type: '就學區', external: true, searchText: `${link.name} ${link.category} ${link.description} ${link.tags.join(' ')}` }));
@@ -28,10 +25,32 @@ export const SiteSearchModal: React.FC<SiteSearchModalProps> = ({ isOpen, onClos
   }, [query]);
 
   if (!isOpen) return null;
-  return <div className="fixed inset-0 z-[90] flex items-start justify-center bg-slate-950/35 p-4 pt-[10vh] backdrop-blur-sm sm:p-6 sm:pt-[12vh]" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
-    <button type="button" className="absolute inset-0 cursor-default" onClick={onClose} aria-label="關閉全站搜尋" />
-    <section className="relative w-full max-w-2xl overflow-hidden rounded-[1.75rem] border border-white bg-white shadow-[0_30px_80px_-28px_rgba(15,23,42,.45)]"><div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6"><Search className="h-5 w-5 shrink-0 text-indigo-600" /><label htmlFor="site-search" id="site-search-title" className="sr-only">搜尋全站</label><input ref={inputRef} id="site-search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜尋考區、文章、時程或關鍵字" className="min-w-0 flex-1 bg-transparent text-base font-bold text-slate-800 outline-none placeholder:font-medium placeholder:text-slate-400" /><button type="button" onClick={onClose} className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="關閉"><X className="h-5 w-5" /></button></div>
-      <div className="max-h-[60vh] overflow-y-auto p-3 sm:p-4"><p className="px-2 pb-2 text-xs font-black tracking-[.14em] text-slate-400">{query ? `搜尋結果 ${results.length} 筆` : '快速前往'}</p>{results.length ? <div className="space-y-1.5">{results.map(item => { const Icon = item.icon; return <a key={`${item.href}-${item.title}`} href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined} onClick={onClose} className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition hover:bg-indigo-50"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition group-hover:bg-indigo-100 group-hover:text-indigo-600"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="flex items-center gap-2"><strong className="truncate text-sm text-slate-800">{item.title}</strong><small className="shrink-0 text-[10px] font-black text-indigo-500">{item.type}</small></span><span className="mt-1 block truncate text-xs font-medium text-slate-500">{item.description}</span></span><ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-600" /></a>; })}</div> : <div className="px-3 py-12 text-center"><p className="font-black text-slate-700">找不到符合的內容</p><p className="mt-2 text-sm text-slate-500">試試考區名稱、文章主題或「志願選填」。</p></div>}</div>
-    </section>
-  </div>;
+  return (
+    <Modal title="搜尋全站" icon={<Search />} onClose={onClose} variant="wide">
+      <label className="comic-modal-search" htmlFor="site-search">
+        <Search size={20} aria-hidden="true" />
+        <input
+          data-modal-focus
+          id="site-search"
+          type="search"
+          aria-label="搜尋考區、文章或日程"
+          placeholder="搜尋考區、文章或日程"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+        />
+      </label>
+      <p className="comic-modal-caption" role="status">{query.trim() ? `搜尋結果 ${results.length} 筆` : '快速前往'}</p>
+      {results.length ? (
+        <div className="comic-modal-list">
+          {results.map(({ href, title, description, icon: Icon, external, type }) => (
+            <a key={title} href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} onClick={onClose}>
+              <Icon size={20} aria-hidden="true" />
+              <span><strong>{title}</strong><small>{description}</small></span>
+              <span className="comic-modal-tag">{type}</span>
+            </a>
+          ))}
+        </div>
+      ) : <p className="comic-modal-note">找不到符合的內容。請試試考區名稱或「志願選填」。</p>}
+    </Modal>
+  );
 };

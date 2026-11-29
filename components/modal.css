@@ -1,0 +1,142 @@
+.comic-modal {
+  width: min(480px, calc(100% - 30px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+.comic-modal::backdrop { background: #1c214ecc; }
+.comic-modal--wide { width: min(640px, calc(100% - 30px)); }
+.comic-modal--menu { margin-right: 18px; }
+
+.comic-modal-frame {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 36px);
+}
+.comic-modal-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--blue);
+  color: white;
+}
+.comic-modal--warning .comic-modal-head { background: var(--yellow); color: var(--ink); }
+.comic-modal-head h2 { flex: 1; margin: 0; font-size: clamp(19px, 5vw, 25px); font-weight: 900; line-height: 1.25; }
+.comic-modal-icon, .comic-modal-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--yellow);
+  color: var(--ink);
+}
+.comic-modal-icon { width: 40px; height: 40px; transform: rotate(-5deg); }
+.comic-modal-close { width: 44px; height: 44px; background: var(--paper); cursor: pointer; }
+.comic-modal-close:hover { background: var(--orange); }
+
+.comic-modal-body {
+  display: grid;
+  gap: 13px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+.comic-modal-body p { margin: 0; line-height: 1.65; }
+.comic-modal-body :is(button, input, a, summary):focus-visible,
+.comic-modal-close:focus-visible { outline: 3px solid #ad4314; outline-offset: 2px; }
+.comic-modal-caption { color: #46534a; font-size: 14px; font-weight: 800; }
+.comic-modal-caption:empty { display: none; }
+
+.comic-modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.comic-modal .comic-modal-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.comic-modal .comic-modal-button.primary { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+.comic-modal .comic-modal-button:hover { background: #ffdda2; }
+
+.comic-modal-search {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.comic-modal-search { display: flex; align-items: center; gap: 8px; }
+.comic-modal-search svg { flex: none; }
+.comic-modal-search input {
+  flex: 1;
+  min-height: 44px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+.comic-modal .comic-modal-search input:focus-visible { outline: none; }
+.comic-modal-search:focus-within { outline: 3px solid #ad4314; outline-offset: 2px; }
+
+.comic-modal-list, .comic-modal-faq { display: grid; gap: 7px; }
+.comic-modal-list > a, .comic-modal-list > button, .comic-modal-faq > details, .comic-modal-dates > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+}
+.comic-modal-list > a:hover, .comic-modal-list > button:hover, .comic-modal-faq > details:hover { background: #e3e9ff; }
+.comic-modal-list > button, .comic-modal-faq summary { cursor: pointer; }
+.comic-modal-list svg, .comic-modal-note svg { flex: none; color: #344bb7; }
+.comic-modal-list small { display: block; color: #46534a; font-size: 13px; font-weight: 500; }
+.comic-modal-tag { margin-left: auto; padding: 3px 6px; border-radius: 4px; background: #fff0ca; font-size: 12px; white-space: nowrap; }
+.comic-modal-faq summary { min-height: 30px; }
+.comic-modal-faq p { margin-top: 7px; }
+.comic-modal .comic-modal-note { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 8px; background: #fff0ca; }
+.comic-modal-dates { margin: 0; padding: 0; list-style: none; }
+.comic-modal-dates > li { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+@media (max-width: 500px) {
+  .comic-modal--menu { margin: auto auto 12px; }
+  .comic-modal-body { padding: 12px; }
+  .comic-modal-tag { display: none; }
+}

@@ -1,65 +1,61 @@
-import React, { useState } from 'react';
-import { Check, Copy, Facebook, Link, MessageCircle, Share2, X } from 'lucide-react';
-
-interface ShareModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+import React, { useRef, useState } from 'react';
+import { Check, Copy, Facebook, MessageCircle, Share2 } from 'lucide-react';
+import { Modal } from './Modal';
+import './share-modal.css';
 
 const shareUrl = 'https://tyctw.github.io/volunteer/';
-const shareTitle = '教育會考志願選填資訊｜升學資源與選填指南';
-const shareText = '整合志願選填資源、落點分析與選填文章，協助掌握下一步。';
+const encodedUrl = encodeURIComponent(shareUrl);
 
-export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
-  const [copied, setCopied] = useState(false);
-  const encodedUrl = encodeURIComponent(shareUrl);
+export function ShareModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const urlInput = useRef<HTMLTextAreaElement>(null);
+  const canShare = typeof navigator.share === 'function';
 
   if (!isOpen) return null;
 
-  const copyLink = async () => {
+  async function copyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
+      setCopyStatus('copied');
     } catch {
-      const input = document.createElement('textarea');
-      input.value = shareUrl;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      input.remove();
+      urlInput.current?.select();
+      setCopyStatus('manual');
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
-  };
+  }
 
-  const nativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-        return;
-      } catch (error) {
-        if ((error as Error).name === 'AbortError') return;
-      }
+  async function nativeShare() {
+    try {
+      await navigator.share({ title: '教育會考志願選填資訊｜升學資源與選填指南', url: shareUrl });
+    } catch (error) {
+      if ((error as Error).name !== 'AbortError') await copyLink();
     }
-    await copyLink();
-  };
-
-  const lineShare = `https://social-plugins.line.me/lineit/share?url=${encodedUrl}`;
-  const facebookShare = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+  }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="share-title">
-      <button className="absolute inset-0 cursor-default bg-slate-950/55 backdrop-blur-md" onClick={onClose} aria-label="關閉分享視窗" />
-      <section className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-[0_32px_90px_-26px_rgba(15,23,42,.55)]">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5"><div className="flex items-center gap-3"><span className="rounded-xl bg-indigo-50 p-2 text-indigo-600"><Share2 className="h-5 w-5" /></span><div><h2 id="share-title" className="font-black text-slate-900">分享網站</h2><p className="text-xs font-medium text-slate-400">讓更多人找到升學資源</p></div></div><button onClick={onClose} className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="關閉"><X className="h-5 w-5" /></button></div>
-        <div className="p-6">
-          <div className="mb-5 flex flex-col items-center rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodedUrl}&margin=0`} alt="掃描 QR Code 前往教育會考志願選填資訊網站" className="h-40 w-40 rounded-lg bg-white p-2" />
-            <p className="mt-3 text-xs font-bold text-slate-500">掃描 QR Code 開啟網站</p>
-          </div>
-          <button onClick={nativeShare} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-4 text-sm font-black text-white shadow-lg shadow-slate-900/15 transition hover:bg-indigo-600"><Share2 className="h-5 w-5" />立即分享</button>
-          <div className="mt-5 grid grid-cols-3 gap-3"><a href={lineShare} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2 rounded-2xl border border-slate-100 p-3 text-xs font-bold text-slate-600 transition hover:border-[#06C755]/30 hover:bg-[#06C755]/10 hover:text-[#06C755]"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#06C755] text-white shadow-sm transition group-hover:scale-110"><MessageCircle className="h-5 w-5" /></span>LINE</a><a href={facebookShare} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-2 rounded-2xl border border-slate-100 p-3 text-xs font-bold text-slate-600 transition hover:border-[#1877F2]/30 hover:bg-[#1877F2]/10 hover:text-[#1877F2]"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm transition group-hover:scale-110"><Facebook className="h-5 w-5" /></span>Facebook</a><button onClick={copyLink} className="group flex flex-col items-center gap-2 rounded-2xl border border-slate-100 p-3 text-xs font-bold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-white shadow-sm transition group-hover:scale-110">{copied ? <Check className="h-5 w-5 text-emerald-300" /> : <Link className="h-5 w-5" />}</span>{copied ? '已複製' : '複製連結'}</button></div>
+    <Modal title="分享網站" icon={<Share2 />} onClose={onClose} variant="share">
+      <div className="share-ticket">
+        <figure className="share-code">
+          <img width="140" height="140" src="./share-qr.png" alt="教育會考志願選填資訊網站 QR Code" />
+          <figcaption>掃描開啟網站</figcaption>
+        </figure>
+        <div className="share-link">
+          <label htmlFor="share-url">網站連結</label>
+          <textarea id="share-url" ref={urlInput} rows={2} readOnly value={shareUrl} onFocus={event => event.currentTarget.select()} />
+          <button type="button" className="comic-modal-button primary share-copy" onClick={copyLink}>
+            {copyStatus === 'copied' ? <Check size={19} aria-hidden="true" /> : <Copy size={19} aria-hidden="true" />}
+            {copyStatus === 'copied' ? '已複製連結' : '複製連結'}
+          </button>
+          <p className="share-status" role="status">
+            {copyStatus === 'copied' ? '已複製，可貼到任何對話。' : copyStatus === 'manual' ? '請手動複製已選取的網址。' : ''}
+          </p>
         </div>
-      </section>
-    </div>
+      </div>
+
+      <div className="share-channels" aria-label="分享方式" role="group">
+        <a className="comic-modal-button" href={`https://social-plugins.line.me/lineit/share?url=${encodedUrl}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} aria-hidden="true" />LINE</a>
+        <a className="comic-modal-button" href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`} target="_blank" rel="noopener noreferrer"><Facebook size={19} aria-hidden="true" />Facebook</a>
+        {canShare && <button className="comic-modal-button share-more" type="button" onClick={nativeShare}><Share2 size={19} aria-hidden="true" />更多分享方式</button>}
+      </div>
+    </Modal>
   );
-};
+}
