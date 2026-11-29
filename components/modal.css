@@ -12,7 +12,6 @@
 }
 .comic-modal::backdrop { background: #1c214ecc; }
 .comic-modal--wide { width: min(640px, calc(100% - 30px)); }
-.comic-modal--menu { margin-right: 18px; }
 
 .comic-modal-frame {
   display: flex;
@@ -136,7 +135,6 @@
 .comic-modal-dates > li { flex-direction: column; align-items: flex-start; gap: 4px; }
 
 @media (max-width: 500px) {
-  .comic-modal--menu { margin: auto auto 12px; }
   .comic-modal-body { padding: 12px; }
   .comic-modal-tag { display: none; }
 }

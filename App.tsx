@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Search, GraduationCap, Menu, Share2, MapPin, CalendarDays, BookOpen, Mail, ExternalLink } from 'lucide-react';
 import { PORTAL_DATA } from './constants';
 import { RegionCategory } from './types';
-import { Modal } from './components/Modal';
+import { SiteMenu } from './components/SiteMenu';
 import { LinkCard } from './components/LinkCard';
 import { CountdownTimer } from './components/CountdownTimer';
 import { ResourceCard } from './components/ResourceCard';
@@ -94,17 +94,11 @@ const App: React.FC = () => {
     <footer className="site-footer"><div className="footer-top"><a className="brand" href="#top"><span className="brand-icon"><GraduationCap /></span><span>全國會考入口網<small>下一站，遇見更好的自己。</small></span></a><div><a href="schedule.html">重要日程</a><a href="info.html">常見問題</a><button onClick={() => setIsPromoOpen(true)}>參與分享</button><button onClick={() => setIsShareOpen(true)}>分享網站</button></div></div><div className="footer-bottom"><p>© {new Date().getFullYear()} TYCTW 會考落點分析</p><a href="mailto:tyctw.analyze@gmail.com"><Mail size={16} />tyctw.analyze@gmail.com</a><p>升學資格與作業規定，請以各區官方公告為準。</p></div></footer>
     <button className="floating-share icon-button yellow" onClick={() => setIsShareOpen(true)} aria-label="分享網站"><Share2 size={22} /></button>
     {isDrawerOpen && (
-      <Modal id="resource-menu" title="網站選單" icon={<Menu />} variant="menu" onClose={() => setIsDrawerOpen(false)}>
-        <nav className="comic-modal-list" aria-label="資源選單">
-          <a href="#main-content" onClick={() => setIsDrawerOpen(false)}><MapPin size={20} />各區升學入口</a>
-          <a href="schedule.html"><CalendarDays size={20} />重要日程</a>
-          <a href="articles.html"><BookOpen size={20} />選填攻略</a>
-          <a href="info.html"><BookOpen size={20} />常見問題</a>
-          <a href="https://cap.rcpet.edu.tw/" target="_blank" rel="noopener noreferrer"><ExternalLink size={20} />會考官方網站</a>
-          <button type="button" onClick={() => { setIsDrawerOpen(false); setIsPromoOpen(true); }}>一起參與資料分享</button>
-          <button type="button" onClick={() => { setIsDrawerOpen(false); setIsShareOpen(true); }}><Share2 size={20} />分享網站</button>
-        </nav>
-      </Modal>
+      <SiteMenu
+        onClose={() => setIsDrawerOpen(false)}
+        onShare={() => { setIsDrawerOpen(false); setIsShareOpen(true); }}
+        onParticipate={() => { setIsDrawerOpen(false); setIsPromoOpen(true); }}
+      />
     )}
     <Suspense fallback={null}>{isShareOpen && <ShareModal isOpen onClose={() => setIsShareOpen(false)} />}{isSearchOpen && <SiteSearchModal isOpen onClose={() => setIsSearchOpen(false)} />}{isPromoOpen && <PromotionModal isOpen onClose={() => setIsPromoOpen(false)} />}</Suspense>
   </div>;

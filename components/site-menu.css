@@ -1,0 +1,89 @@
+.comic-modal--menu {
+  --menu-top: clamp(18px, 12dvh, 96px);
+  width: min(460px, calc(100% - 28px));
+  margin: var(--menu-top) max(16px, calc((100% - 1220px) / 2)) auto auto;
+  max-height: calc(100dvh - var(--menu-top) - 16px);
+}
+
+.comic-modal--menu .comic-modal-frame { max-height: calc(100dvh - var(--menu-top) - 20px); }
+.comic-modal--menu .comic-modal-head { padding: 12px 15px; }
+.comic-modal--menu .comic-modal-body { gap: 15px; padding: 14px; }
+
+.site-menu-heading {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.site-menu-grid, .site-menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.site-menu-grid { margin: 0; padding: 0; list-style: none; }
+.site-menu-card {
+  --menu-card-color: #fff0ca;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--menu-card-color);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  text-decoration: none;
+}
+
+.site-menu-card--blue { --menu-card-color: #e3e9ff; }
+.site-menu-card--green { --menu-card-color: #d9edcd; }
+.site-menu-card--pink { --menu-card-color: #f4dce4; }
+.site-menu-card:hover { background: white; }
+.site-menu-card-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 2px;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.site-menu-card strong { font-size: 16px; font-weight: 900; line-height: 1.4; }
+.site-menu-card small { color: #36443d; font-size: 13px; line-height: 1.45; }
+.site-menu-tools { padding-top: 11px; border-top: 1.5px dashed #19251f77; }
+.site-menu-actions button, .site-menu-official {
+  display: flex;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.site-menu-actions svg, .site-menu-official svg { flex: none; }
+.site-menu-official { margin-top: 8px; justify-content: flex-start; padding-inline: 10px; text-decoration: none; }
+.site-menu-official small { margin-left: auto; color: #45554b; font-size: 12px; }
+.site-menu-actions button:hover, .site-menu-official:hover { background: #fff0ca; }
+
+@media (max-width: 580px) {
+  .comic-modal--menu {
+    --menu-bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(460px, calc(100% - 24px));
+    margin: auto auto var(--menu-bottom);
+    max-height: calc(100dvh - var(--menu-bottom) - 14px);
+  }
+  .comic-modal--menu .comic-modal-frame { max-height: calc(100dvh - var(--menu-bottom) - 18px); }
+  .comic-modal--menu .comic-modal-body { gap: 12px; padding: 11px; }
+}
